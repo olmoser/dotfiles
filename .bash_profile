@@ -64,5 +64,7 @@ elif command -v fzf &>/dev/null && fzf --bash >/dev/null 2>&1; then
 else
   echo "[WARN] fzf not found or too old (need >=0.48). No fzf keybindings." >&2
 fi
-. "/Users/omoser/.deno/env"
-source /Users/omoser/.local/share/bash-completion/completions/deno.bash
+
+_deno_completion="${HOME}/.local/share/bash-completion/completions/deno.bash"
+[ -f "$_deno_completion" ] && source "$_deno_completion"
+unset _deno_completion

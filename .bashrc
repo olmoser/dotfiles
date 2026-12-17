@@ -29,8 +29,7 @@ unset gcloud_inc
 # Cargo environment (conditional)
 [ -f "${HOME}/.cargo/env" ] && source "${HOME}/.cargo/env"
 
-
-# Pi
-export PATH="/Users/omoser/.local/share/fnm/node-versions/v22.22.2/installation/bin:$PATH"
-. "/Users/omoser/.deno/env"
-source /Users/omoser/.local/share/bash-completion/completions/deno.bash
+# Node for non-interactive shells (e.g. Pi): fnm default alias, version-independent
+_fnm_default="${HOME}/.local/share/fnm/aliases/default/bin"
+[ -d "$_fnm_default" ] && export PATH="${_fnm_default}:${PATH}"
+unset _fnm_default

@@ -46,6 +46,7 @@ fi
 esac
 
 [ -f "${HOME}/.cargo/env" ] && source "${HOME}/.cargo/env"
+[ -f "${HOME}/.deno/env" ] && source "${HOME}/.deno/env"
 
 # fnm (fast Node manager) — curl installer puts it in ~/.local/share/fnm
 [ -d "${HOME}/.local/share/fnm" ] && export PATH="${HOME}/.local/share/fnm:${PATH}"
