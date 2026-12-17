@@ -202,6 +202,7 @@ install_ubuntu_packages() {
   fi
 
   # Vim PPA (Ubuntu < 24.04 ships Vim 8.x; need 9.0+ for habamax colorscheme)
+  # shellcheck disable=SC1091
   _ubuntu_major="$(. /etc/os-release && echo "${VERSION_ID%%.*}")"
   if [ "${_ubuntu_major:-0}" -lt 24 ]; then
     if ! grep -q "jonathonf/vim" /etc/apt/sources.list.d/*.list 2>/dev/null; then
@@ -717,6 +718,19 @@ symlink() {
   ok "Linked: ${dest}"
 }
 
+# Tool installers (deno, fnm, ...) append absolute home paths to rc files;
+# those break on any machine with a different $HOME.
+check_hardcoded_home_paths() {
+  local hits
+  hits="$(git -C "$DOTFILES_DIR" grep -nE '/(Users|home)/[^/[:space:]"'\'']+/' -- . ':!install.sh' || true)"
+  if [ -z "$hits" ]; then
+    ok "No hardcoded home paths in dotfiles"
+    return
+  fi
+  warn "Hardcoded home paths found — replace with \${HOME} or ~:"
+  printf '%s\n' "$hits" >&2
+}
+
 create_symlinks() {
   info "Creating symlinks..."
 
@@ -801,6 +815,10 @@ main() {
   echo ""
   info "=== Starship theme ==="
   select_starship_theme
+
+  echo ""
+  info "=== Checking for hardcoded home paths ==="
+  check_hardcoded_home_paths
 
   echo ""
   info "=== Creating symlinks ==="
