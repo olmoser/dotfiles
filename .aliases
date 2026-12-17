@@ -177,8 +177,6 @@ alias fix-displays-1='displayplacer "id:0D23A714-7A14-4B47-98B2-F4C59F495484 res
 
 alias tf='terraform'
 
-#alias k8s-list-failed-jobs="kubectl get cronjobs -o json $@| jq -r '.items[] | select((.status.lastSuccessfulTime // \"\") < .status.lastScheduleTime) | \"\(.metadata.name)\tlastSchedule=\(.status.lastScheduleTime)\tlastSuccess=\(.status.lastSuccessfulTime // \"never\")\"'"
-
 alias k8s-delete-failed-jobs-generic-live='k8sdelfailed --context generic-prod-private --namespace social-media-live'
 
 alias k8s-list-failed-jobs-generic-social='k8slistfailedjobs --context generic-prod-private --namespace social-media'

@@ -557,7 +557,7 @@ print(url)
 }
 
 # Delete failed k8s Jobs after confirmation.
-# Usage: kdelfailed [kubectl flags]   e.g. kdelfailed -n scrapers --context prod
+# Usage: k8sdelfailed [kubectl flags]   e.g. k8sdelfailed -n scrapers --context prod
 k8sdelfailed() {
   local rows failed count ans
   rows=$(kubectl get jobs "$@" -o json | jq -r '
