@@ -29,3 +29,8 @@ unset gcloud_inc
 # Cargo environment (conditional)
 [ -f "${HOME}/.cargo/env" ] && source "${HOME}/.cargo/env"
 
+
+# Pi
+export PATH="/Users/omoser/.local/share/fnm/node-versions/v22.22.2/installation/bin:$PATH"
+. "/Users/omoser/.deno/env"
+source /Users/omoser/.local/share/bash-completion/completions/deno.bash
