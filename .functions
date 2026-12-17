@@ -555,3 +555,78 @@ print(url)
   curl -L --silent --show-error "$preview_url" -o "$output" \
     && echo "Saved: $output"
 }
+
+# Delete failed k8s Jobs after confirmation.
+# Usage: kdelfailed [kubectl flags]   e.g. kdelfailed -n scrapers --context prod
+k8sdelfailed() {
+  local rows failed count ans
+  rows=$(kubectl get jobs "$@" -o json | jq -r '
+    .items[]
+    | (.status.conditions[]? | select(.type == "Failed" and .status == "True")) as $f
+    | [ .metadata.name,
+        $f.lastTransitionTime,
+        (((now - ($f.lastTransitionTime | fromdateiso8601)) / 3600 | floor | tostring) + "h ago") ]
+    | @tsv' | sort -t$'\t' -k2) || return 1
+
+  if [ -z "$rows" ]; then
+    echo "No failed jobs."
+    return 0
+  fi
+
+  { printf 'NAME\tFAILED AT\tAGE\n'; printf '%s\n' "$rows"; } | column -t -s$'\t'
+  failed=$(printf '%s\n' "$rows" | cut -f1)
+  count=$(printf '%s\n' "$failed" | wc -l | tr -d ' ')
+
+  printf -- '---\nDelete these %s jobs? [y/N] ' "$count"
+  read -r ans
+
+  case "$ans" in
+    [Yy]|[Yy][Ee][Ss]) printf '%s\n' "$failed" | xargs kubectl delete job "$@" ;;
+    *) echo "Aborted." ;;
+  esac
+}
+
+k8slistfailedjobs() {
+  kubectl get cronjobs -o json "$@" | jq -r '
+    .items[]
+    | select((.status.lastSuccessfulTime // "") < .status.lastScheduleTime)
+    | "\(.metadata.name)\tlastSchedule=\(.status.lastScheduleTime)\tlastSuccess=\(.status.lastSuccessfulTime // "never")"'
+}
+
+k8slistoldjobs() {
+  local days="${1:?usage: k8s-list-old-jobs DAYS [kubectl args]}"; shift
+  kubectl get jobs -o json "$@" | jq -r --argjson d "$days" '
+    ["JOB", "CREATED", "STATUS"],
+    ( [.items[] | select((.metadata.creationTimestamp | fromdateiso8601) < (now - $d * 86400))]
+      | sort_by(.metadata.creationTimestamp)
+      | .[]
+      | [ "\(.metadata.namespace)/\(.metadata.name)",
+          .metadata.creationTimestamp,
+          ((.status.conditions // [])
+             | map(select(.status == "True" and (.type == "Complete" or .type == "Failed")).type)
+             | first // "Running") ] )
+    | @tsv' | column -t -s $'\t'
+}
+
+k8sdeloldjobs() {
+  local days="${1:?usage: k8s-delete-old-jobs DAYS [kubectl args]}"; shift
+  local json count reply a
+  json=$(kubectl get jobs -o json "$@" | jq --argjson d "$days" '
+    {apiVersion: "v1", kind: "List",
+     items: [.items[] | select((.metadata.creationTimestamp | fromdateiso8601) < (now - $d * 86400))]}') || return
+
+  count=$(jq '.items | length' <<<"$json")
+  if [ "$count" -eq 0 ]; then echo "Nothing to delete."; return; fi
+
+  jq -r '.items[] | "\(.metadata.namespace)/\(.metadata.name)"' <<<"$json"
+  printf 'Delete these %s jobs? [y/N] ' "$count"
+  read -r reply
+  case "$reply" in y|Y) ;; *) return ;; esac
+
+  # -A isn't needed for delete: each object in the list carries its own namespace
+  local args=()
+  for a in "$@"; do
+    case "$a" in -A|--all-namespaces) ;; *) args+=("$a") ;; esac
+  done
+  kubectl delete -f - "${args[@]}" <<<"$json"
+}

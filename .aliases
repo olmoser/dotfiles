@@ -176,3 +176,15 @@ alias gg='go-grip'
 alias fix-displays-1='displayplacer "id:0D23A714-7A14-4B47-98B2-F4C59F495484 res:3008x1692 hz:100 color_depth:8 enabled:true scaling:on origin:(0,0) degree:0" "id:E4948D60-41C4-435F-95F6-31E7B56D596D res:3008x1692 hz:100 color_depth:8 enabled:true scaling:on origin:(3008,0) degree:0"'
 
 alias tf='terraform'
+
+#alias k8s-list-failed-jobs="kubectl get cronjobs -o json $@| jq -r '.items[] | select((.status.lastSuccessfulTime // \"\") < .status.lastScheduleTime) | \"\(.metadata.name)\tlastSchedule=\(.status.lastScheduleTime)\tlastSuccess=\(.status.lastSuccessfulTime // \"never\")\"'"
+
+alias k8s-delete-failed-jobs-generic-live='k8sdelfailed --context generic-prod-private --namespace social-media-live'
+
+alias k8s-list-failed-jobs-generic-social='k8slistfailedjobs --context generic-prod-private --namespace social-media'
+alias k8s-list-failed-jobs-generic-live='k8slistfailedjobs --context generic-prod-private --namespace social-media-live'
+alias k8s-list-failed-jobs-seeqnc='k8slistfailedjobs --context seeqnc-prod-private'
+
+alias k8s-delete-old-jobs-generic='k8sdeloldjobs 30 --context generic-prod-private --namespace social-media'
+alias k8s-list-old-jobs-generic='k8slistoldjobs 7 --context generic-prod-private --namespace social-media'
+
