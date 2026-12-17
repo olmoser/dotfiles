@@ -209,3 +209,5 @@
 	gpgsign = true
 [tag]
 	gpgsign = true
+[gpg "ssh"]
+	allowedSignersFile = /Users/omoser/.config/git/allowed_signers
